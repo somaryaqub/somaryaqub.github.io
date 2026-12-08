@@ -300,6 +300,13 @@ footer .fine-print { margin-top: 1.5rem; font-size: 12px; color: rgba(200,216,19
 .side-card-src { font-size: 10px; color: #bbb; font-style: italic; margin-top: 0.75rem; line-height: 1.5; }
 .data-note-card { border-left: 3px solid var(--green); border-radius: 0 8px 8px 0; background: rgba(39,93,67,0.03); }
 
+/* two data blocks side by side */
+.data-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; align-items: stretch; margin-top: 1.25rem; }
+.data-pair > * { margin: 0; min-width: 0; }
+.data-fullwidth .data-pair .artifact-card, .data-fullwidth .data-pair .side-card { max-width: none; min-width: 0; }
+.data-fullwidth .data-note-card { margin-top: 1.25rem; }
+@media (max-width: 860px) { .data-pair { grid-template-columns: 1fr; } }
+
 /* RECOGNITION */
 .recognition-row { margin-top: 1.5rem; }
 .recognition-label { font-size: 13px; font-weight: 700; color: var(--black); letter-spacing: 0.04em; margin-bottom: 0.6rem; }
@@ -378,6 +385,7 @@ svg.if-logo{--lg-star:#285e44;--lg-ring:#FFFFFF;--lg-petal:#E09964;--lg-text:#FA
     <div class="data-fullwidth">
         <h2 style="margin-bottom:0.75rem;">The evidence behind the urgency</h2>
         <p style="font-size:14px; color:#555; margin-bottom:1.25rem;">Muslim Canadians are among the most educated communities in the country — yet face deep structural disadvantages across income, housing, mental health, and justice. These patterns of systemic exclusion are the backdrop to the child welfare gap this proposal addresses.</p>
+        <div class="data-pair">
         <!-- EMBEDDED ARTIFACT CHART -->
         <div class="artifact-card">
           <div class="artifact-card-title">Muslim representation across five domains</div>
@@ -462,6 +470,8 @@ svg.if-logo{--lg-star:#285e44;--lg-ring:#FFFFFF;--lg-petal:#E09964;--lg-text:#FA
             <div class="side-badge side-badge-featured">&#x1F91D;&nbsp; Alberta has Canada&rsquo;s largest M&eacute;tis Muslim population</div>
           </div>
           <div class="side-card-src">Statistics Canada, Census 2021; Al Rashid Mosque, Edmonton (est. 1938)</div>
+        </div>
+
         </div>
 
         <!-- DATA NOTE -->
@@ -588,7 +598,7 @@ svg.if-logo{--lg-star:#285e44;--lg-ring:#FFFFFF;--lg-petal:#E09964;--lg-text:#FA
           <li>Children's Services staff training: mandatory cultural competence modules including tools for discussing identity, ethnicity, and faith with families</li>
           <li>AFKA co-facilitates delivery through its existing province-wide caregiver network and training infrastructure</li>
         </ul>
-        <a href="/training.html" class="deliverable-link">View the training curriculum &rarr;</a></div>
+        <a href="training.html" class="deliverable-link">View the training curriculum &rarr;</a></div>
       </div>
       <div class="deliverable reveal stagger-2">
         <div class="deliverable-header">
