@@ -1,3 +1,4 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -52,6 +53,13 @@ h1{font-size:clamp(34px,5vw,54px);line-height:1.12;font-weight:700;margin:0 0 20
 .phead .dek{font-size:clamp(21px,2.6vw,30px);line-height:1.4;color:#FBEFE0;max-width:30em;font-weight:500}
 .phead.big .dek{font-size:clamp(23px,3vw,34px)}
 .phead .hlogo{height:48px;width:auto;margin-bottom:26px}
+.phead.jt{min-height:0;padding:40px 0 40px}.phead.jt h1{max-width:none;font-size:clamp(34px,5.2vw,64px);line-height:1.04;margin-bottom:0}.phead.jt .dek{font-size:clamp(17px,1.7vw,21px);margin-top:12px}.phead.jt .eyebrow{margin-bottom:10px}.jw{margin:24px 0 0}.hframe{position:relative;aspect-ratio:16/9;max-width:880px;border-radius:14px;overflow:hidden;border:1px solid rgba(250,250,242,.32);box-shadow:0 22px 70px rgba(0,0,0,.4);background:#111}.hframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.jscroll{overflow-x:auto;border-radius:14px}
+.jframe{position:relative;aspect-ratio:1920/515;border-radius:14px;overflow:hidden;border:1px solid rgba(250,250,242,.32);box-shadow:0 22px 70px rgba(0,0,0,.4);background:#ddd}
+.jframe iframe,.jframe img{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}.jframe iframe{transform:scale(1.02)}
+.jw figcaption{margin-top:12px;font-size:15px;line-height:1.5;color:#FBEFE0;max-width:48em}
+@media(max-width:760px){.jframe{min-width:760px}}
+@media(prefers-reduced-motion:reduce){.jframe iframe{display:none}}
 .dek{font-size:22px;line-height:1.5;color:var(--soft);margin:0}
 .toc{margin:44px 0 0;padding:18px 0 0;border-top:1px solid var(--line);font-size:15px}
 .toc b{display:block;font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:12px;color:var(--soft);margin-bottom:8px}
@@ -201,10 +209,16 @@ footer a{color:var(--text)}
 
 <!-- PROBLEM -->
 <div class="page" id="p-problem" data-title="Problem &amp; Solution · Flourishing Systems" data-prev="overview" data-next="product">
- <div class="phead"><div class="hin">
+ <div class="phead jt"><div class="hin">
   <p class="eyebrow">Problem &amp; Solution</p>
   <h1>Frontline burnout is crippling social services</h1>
-  <p class="dek">Time meant for people is going to paperwork.</p></div></div>
+  <figure class="jw">
+   <div class="jscroll"><div class="jframe">
+    <img src="journey/status-quo.png" alt="Status quo: three case worker pathways, each running through scheduling, basic data collection, program assessment, case notes and reporting." width="1920" height="515">
+    <iframe id="jfr" data-src="journey/journey-embed.html" title="Animation: a client is turned away, referred elsewhere and sent back to the start again and again before finally reaching service" tabindex="-1"></iframe>
+   </div></div>
+   <figcaption>The status quo. A client is turned away, referred elsewhere and sent back to the start, again and again, before finally reaching service.</figcaption>
+  </figure></div></div>
  <div class="prose"><div class="toc" data-toc></div></div>
  <article class="prose">
   <h2>The problem</h2>
@@ -252,10 +266,14 @@ footer a{color:var(--text)}
 
 <!-- PRODUCT -->
 <div class="page" id="p-product" data-title="Product · Flourishing Systems" data-prev="problem" data-next="market">
- <div class="phead"><div class="hin">
+ <div class="phead jt"><div class="hin">
   <p class="eyebrow">Product</p>
   <h1>In use <em>today</em></h1>
-  <p class="dek">A client-centred, trauma-informed system for intake, scheduling, case notes, referrals, communication and reporting.</p></div></div>
+  <p class="dek">A client-centred, trauma-informed system for intake, scheduling, case notes, referrals, communication and reporting.</p>
+  <figure class="jw hw">
+   <div class="hframe"><iframe id="jfr2" data-src="hero/index.html" title="Animation: a caseworker asks a new mother, in her own language, whether she may deliver a mom and baby package, and she replies in Punjabi, Arabic and Yoruba" tabindex="-1"></iframe></div>
+   <figcaption>Transform in use today. A caseworker messages a new mother in her own language, and she replies in hers. The same message gets delivered automatically to other new moms.</figcaption>
+  </figure></div></div>
  <div class="prose"><div class="toc" data-toc></div></div>
  <article class="prose">
   <h2>What Transform does</h2>
@@ -564,12 +582,19 @@ footer a{color:var(--text)}
    })(as[j]);}
   }
  }
+ function loadJ(id){
+  var f=document.getElementById(id);if(!f||f.getAttribute('src'))return;
+  if(id==='jfr'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  f.src=f.getAttribute('data-src');
+ }
  function show(){
   var h=(location.hash||'').replace('#','');if(R.indexOf(h)<0)h='overview';
   R.forEach(function(r){document.getElementById('p-'+r).classList.toggle('active',r===h);});
   var ls=document.querySelectorAll('nav a[data-r]');
   for(var i=0;i<ls.length;i++){var on=ls[i].getAttribute('data-r')===h;ls[i].classList.toggle('on',on);if(on)ls[i].setAttribute('aria-current','page');else ls[i].removeAttribute('aria-current');}
   build(h);
+  if(h==='problem')loadJ('jfr');
+  if(h==='product')loadJ('jfr2');
   var p=document.getElementById('p-'+h);
   var t=document.createElement('textarea');t.innerHTML=p.getAttribute('data-title');document.title='Flourishing Systems: '+t.value;
   var pv=p.getAttribute('data-prev'),nx=p.getAttribute('data-next'),s='';
@@ -608,3 +633,5 @@ footer a{color:var(--text)}
 </script>
 </body>
 </html>
+
+</body></html>

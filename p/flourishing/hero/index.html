@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flourishing Systems: Hero Animation</title>
+<meta name="claude:search" content="A looping, autoplaying hero animation made from five slides: a text conversation where a caseworker asks a new mother, in her own language, whether she may deliver a mom and baby package. The first scene types the English message, its Punjabi translation and her reply; then it crossfades to Arabic and Yoruba versions. Silent, responsive 16:9, built to embed in a website hero section.">
+<style>
+  :root{--bg:#0b0b0c}
+  html,body{margin:0;height:100%;background:var(--bg);overflow:hidden}
+  .frame{position:fixed;inset:0;display:grid;place-items:center}
+  .stage{position:relative;width:min(100vw,177.7778vh);aspect-ratio:16/9;overflow:hidden;background:#111}
+  .scene{position:absolute;inset:0;opacity:0;transition:opacity .9s ease;will-change:opacity}
+  .scene.on{opacity:1}
+  .scene img,.scene canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="frame" role="img" aria-label="A text conversation in which a caseworker asks a new mother, in her own language, if she may deliver a mom and baby package. She answers yes, in Punjabi, Arabic and Yoruba.">
+  <div class="stage" id="stage">
+    <div class="scene"><canvas id="c0" width="1920" height="1080"></canvas></div>
+    <div class="scene"><img src="img/4-arabic.webp" alt="" decoding="async"></div>
+    <div class="scene"><img src="img/5-yoruba.webp" alt="" decoding="async"></div>
+  </div>
+</div>
+<script>
+(function(){
+  var scenes=[].slice.call(document.querySelectorAll('.scene'));
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var token=0, visible=true, timer=null;
+
+  /* ---------- assets ---------- */
+  var files={f1:'1-english',f2:'2-punjabi',f3:'3-reply',b1:'b1',b2:'b2',b3:'b3',ar:'4-arabic',yo:'5-yoruba'};
+  var I={}, left=0;
+  Object.keys(files).forEach(function(k){
+    left++; var im=new Image(); I[k]=im;
+    im.onload=im.onerror=function(){ if(--left===0) ready(); };
+    im.src='img/'+files[k]+'.webp';
+  });
+
+  /* ---------- typing scene (canvas) ---------- */
+  // Each phase: a base image with its text erased, the full image to reveal from, and the text lines [x,y,w,h].
+  // A phase may hold "procs": an AI-processing effect shown before a given line is typed (the translation).
+  var BARS1=[[723,342,470],[723,392,430],[723,442,150]];
+  var STARS1=[[1228,358,22,0],[1256,402,12,2],[1214,420,8,4]];
+  var BARS3=[[378,914,400]];
+  var STARS3=[[840,922,17,0],[874,950,9,2],[858,904,7,4]];
+  var PROC_MS=1200;
+  var PHASES=[
+    {base:'b1',full:'f1',from:null,lines:[[722,99,437,57],[722,157,501,57],[721,215,487,57]]},
+    {base:'b2',full:'f2',from:'f1',lines:[[717,331,526,53],[717,384,526,50],[717,433,159,44]],
+      procs:[{line:0,bars:BARS1,stars:STARS1}]},
+    {base:'b3',full:'f3',from:'f2',lines:[[371,766,456,59],[372,899,447,61]],
+      procs:[{line:1,bars:BARS3,stars:STARS3}]}
+  ];
+  var SPEED=1.7;      // pixels revealed per ms (about 25 characters a second)
+  var STEP=15;        // reveal in small jumps so it reads as keystrokes
+  var GAP=70;         // pause between lines
+  var LEAD=900;       // wait for the scene to fade in
+  var HOLD=350, XFADE=350, END_HOLD=2600;
+
+  // Timeline: compute when each phase fades in and types, and where the processing windows sit.
+  var t=LEAD, T=[];
+  PHASES.forEach(function(p,i){
+    var fadeStart=null;
+    if(i>0){ fadeStart=t; t+=XFADE; }
+    var typeStart=t, d=0;
+    p.wins=[];
+    p.starts=p.lines.map(function(l,li){
+      (p.procs||[]).forEach(function(pr){ if(pr.line===li){ p.wins.push({s:d,e:d+PROC_MS,pr:pr}); d+=PROC_MS; } });
+      var s=d; d+=l[2]/SPEED+GAP; return s;
+    });
+    p.typeDur=d;
+    T.push({fadeStart:fadeStart,typeStart:typeStart});
+    t=typeStart+d+HOLD;
+  });
+  var SCENE_MS=Math.round(t-HOLD+END_HOLD);
+
+  var cv=document.getElementById('c0'), cx=cv.getContext('2d');
+
+  // "AI is working" effect: shimmering placeholder lines and pulsing sparkles where the translation will appear.
+  function pill(x,y,w,h){ var r=h/2; cx.moveTo(x+r,y); cx.lineTo(x+w-r,y); cx.arc(x+w-r,y+r,r,-Math.PI/2,Math.PI/2); cx.lineTo(x+r,y+h); cx.arc(x+r,y+r,r,Math.PI/2,Math.PI*1.5); cx.closePath(); }
+  function star(x,y,r){ cx.moveTo(x,y-r); cx.quadraticCurveTo(x,y,x+r,y); cx.quadraticCurveTo(x,y,x,y+r); cx.quadraticCurveTo(x,y,x-r,y); cx.quadraticCurveTo(x,y,x,y-r); cx.closePath(); }
+  function drawProc(w,el){
+    var pr=w.pr, fa=Math.max(0,Math.min(1,el/200,(PROC_MS-el)/200));
+    var x0=1e9,x1=0,y0=1e9,y1=0;
+    pr.bars.forEach(function(b){ x0=Math.min(x0,b[0]); x1=Math.max(x1,b[0]+b[2]); y0=Math.min(y0,b[1]); y1=Math.max(y1,b[1]+30); });
+    cx.save(); cx.globalAlpha=fa;
+    cx.beginPath(); pr.bars.forEach(function(b){ pill(b[0],b[1],b[2],30); });
+    cx.fillStyle='rgba(255,255,255,.24)'; cx.fill();
+    cx.clip();                                       // shimmer only inside the bars
+    var sx=x0-170+((el/750)%1)*(x1-x0+340);
+    var g=cx.createLinearGradient(sx-170,0,sx+170,0);
+    g.addColorStop(0,'rgba(255,255,255,0)'); g.addColorStop(.5,'rgba(255,255,255,.75)'); g.addColorStop(1,'rgba(255,255,255,0)');
+    cx.fillStyle=g; cx.fillRect(x0-10,y0-10,x1-x0+20,y1-y0+20);
+    cx.restore();
+    cx.save(); cx.globalAlpha=fa; cx.fillStyle='#fff';
+    pr.stars.forEach(function(st){ var pu=.75+.25*Math.sin(el/150+st[3]); cx.beginPath(); star(st[0],st[1],st[2]*pu); cx.fill(); });
+    cx.restore(); cx.globalAlpha=1;
+  }
+
+  function drawTyping(k,el){
+    var p=PHASES[k]; cx.globalAlpha=1; cx.drawImage(I[p.base],0,0);
+    for(var i=0;i<p.lines.length;i++){
+      var l=p.lines[i], px=(el-p.starts[i])*SPEED;
+      if(px<=0) break;
+      var done=px>=l[2];
+      var w=done?l[2]:Math.floor(px/STEP)*STEP;
+      if(w>0) cx.drawImage(I[p.full],l[0],l[1],w,l[3],l[0],l[1],w,l[3]);
+      if(!done){ cx.fillStyle='#fff'; cx.fillRect(l[0]+w+2,l[1]+8,4,l[3]-16); break; }
+    }
+    p.wins.forEach(function(w){ if(el>=w.s && el<w.e) drawProc(w,el-w.s); });
+  }
+  function render(ms){
+    var k=0;
+    for(var i=PHASES.length-1;i>=0;i--){ if(T[i].fadeStart!==null?ms>=T[i].fadeStart:true){k=i;break;} }
+    var tt=T[k];
+    cx.globalAlpha=1;
+    if(tt.fadeStart!==null && ms<tt.fadeStart+XFADE){
+      var a=(ms-tt.fadeStart)/XFADE; a=a<0?0:a>1?1:a;
+      cx.drawImage(I[PHASES[k].from],0,0);
+      cx.globalAlpha=a; cx.drawImage(I[PHASES[k].base],0,0); cx.globalAlpha=1;
+    }else{
+      drawTyping(k,Math.max(0,ms-tt.typeStart));
+    }
+  }
+  function playTyping(my){
+    var t0=performance.now();
+    (function tick(now){
+      if(my!==token) return;
+      var ms=now-t0;
+      render(ms);
+      if(ms<SCENE_MS) requestAnimationFrame(tick);
+    })(t0);
+  }
+
+  /* ---------- scene control ---------- */
+  function setScene(i){ scenes.forEach(function(s,k){ s.classList.toggle('on',k===i); }); }
+
+  var seq=[
+    [0,          function(my){ render(0); setScene(0); playTyping(my); }],   // English, Punjabi and reply are typed
+    [SCENE_MS,   function(){ setScene(1); }],                                  // Arabic
+    [4200,       function(){ setScene(2); }],                                  // Yoruba
+    [4200,       function(){}]                                                 // hold, then loop
+  ];
+
+  function run(my){
+    var i=0;
+    (function next(){
+      if(my!==token) return;
+      if(i>=seq.length) i=0;
+      var step=seq[i++];
+      timer=setTimeout(function wait(){
+        if(my!==token) return;
+        if(!visible){ timer=setTimeout(wait,300); return; }
+        step[1](my);
+        next();
+      }, step[0]);
+    })();
+  }
+  function start(){ token++; clearTimeout(timer); run(token); }
+
+  function ready(){
+    if(reduce){ // one still frame: the reply, in Punjabi
+      cx.drawImage(I.f3,0,0); scenes[0].style.transition='none'; scenes[0].classList.add('on'); return;
+    }
+    render(0); start();
+  }
+
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(e){visible=e[0].isIntersecting}).observe(document.getElementById('stage'));
+  }
+  document.addEventListener('visibilitychange',function(){visible=!document.hidden});
+})();
+</script>
+</body>
+</html>
